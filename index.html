@@ -1,0 +1,280 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+        :root {
+            --dark: #101512;
+            --light: #aaa89c;
+            --orange: #e5661d;
+            --panel: #2f3130;
+        }
+
+        .calculator {
+            width: 1000px;
+            margin: auto;
+            border: 5px solid var(--dark);
+            border-radius: 50px;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #e1e2e0;
+        }
+    
+        .brand {
+            height: 400px;
+            background-color: var(--orange);
+
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            font-size: 100px;
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-right: 20px;
+        }
+
+        .display {
+            height: 200px;
+            font-size: 150px;
+            text-align: right;
+            background-color: var(--dark);
+            color: #aaa89c;
+            padding-right: 20px;
+        }
+
+        .button-container {
+            display: flex;
+            flex-wrap: wrap;
+            height: 800px;
+            background-color: var(--panel);
+            justify-content: space-evenly;
+            align-items: center;
+        }
+
+        button {
+            width: 170px;
+            height: 170px;
+            font-size: 100px;   
+            border-radius: 100px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .number {
+            background-color: var(--dark);
+            color: #aaa89c;
+        }
+
+        .operator {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+    </style>
+</head>
+
+
+
+<body>
+    <div class="calculator">
+        <div class="brand">BAR</div>
+        <div class="display equation"></div>
+        <div class="display input">0</div>
+        <div class="button-container">
+                <button class="negative">+/-</button>
+                <button class="number">7</button>
+                <button class="number">8</button>
+                <button class="number">9</button>
+                <button class="operator">÷</button>
+                <button class="percent">%</button>
+                <button class="number">4</button>
+                <button class="number">5</button>
+                <button class="number">6</button>
+                <button class="operator">x</button>
+                <button class="CE">CE</button>
+                <button class="number">1</button>
+                <button class="number">2</button>
+                <button class="number">3</button>
+                <button class="operator">-</button>
+                <button class="clear">C</button>
+                <button class="number">0</button>
+                <button class="number">.</button>
+                <button class="equal">=</button>
+                <button class="operator">+</button>
+        </div>
+    </div>
+
+
+    <script>
+        // review point 6 and 7 for more information  
+        let userNumber = "", 
+        firstNumber = null, 
+        secondNumber = null; 
+        userOperator = "",
+        operator = "",
+        result = 0; 
+
+
+        // i want the buttons to handle mouse clicks 
+        // assign each button with an event handler 
+        const equationDisplay = document.querySelector(".equation.display");
+        const inputDisplay = document.querySelector(".input.display");
+        const numberButtons = document.querySelectorAll(".number"); // group buttons (class 'number') to numberbuttons
+        numberButtons.forEach((numberButton => {                    // for each numberbutton, add event listener
+            numberButton.addEventListener("click", event => {        
+                userNumber += numberButton.innerText;
+                inputDisplay.textContent = userNumber; 
+            });
+        }));
+
+
+        // i want the calculations to be shown on the upper display
+        // and the final result to be shown on the lower display 
+        const operatorButtons = document.querySelectorAll(".operator");
+        operatorButtons.forEach((operatorButton => {
+            operatorButton.addEventListener("click", event => {    
+                
+                userOperator = operatorButton.innerText;                
+
+                // to handle repeat signs 
+                if (userNumber == "") {     
+                    operator = userOperator;
+                    equationDisplay.textContent = firstNumber + " " + operator;
+                    userOperator = null;
+                }
+
+                // to handle first input 
+                else if (firstNumber == null) {   
+                    firstNumber = parseInt(userNumber);
+                    userNumber = "";
+                    operator = userOperator;
+                    equationDisplay.textContent = firstNumber + " " + operator;
+                }
+
+                // to handle subsequent inputs 
+                else if (secondNumber == null) {   
+                    secondNumber = parseInt(userNumber);
+
+                    result = operate();
+                    firstNumber = result;
+                    operator = userOperator; 
+                    inputDisplay.textContent = firstNumber; 
+                    equationDisplay.textContent = firstNumber + " " + operator;
+
+                    secondNumber = null;
+                    userNumber = "";                    
+                    userOperator = null;
+                }
+                
+            });
+        }));
+
+
+        const equalButton = document.querySelector(".equal");
+        equalButton.addEventListener("click", event => {
+
+            userOperator = equalButton.innerText;
+            secondNumber = parseInt(userNumber);
+
+            result = operate();
+            inputDisplay.textContent = result; 
+            equationDisplay.textContent = firstNumber + " " + operator + " " + secondNumber + " " + userOperator + " ";
+
+            secondNumber = null;
+            operator = userOperator; 
+            userNumber = "";                    
+            userOperator = null;
+
+        });
+
+
+        const clearEntryButton = document.querySelector(".CE");
+        clearEntryButton.addEventListener("click", event => {
+            userNumber = 0;
+            inputDisplay.textContent = userNumber;
+        });
+
+        
+        const clearButton = document.querySelector(".clear");
+        clearButton.addEventListener("click", event => {
+            // reset all values
+            firstNumber = null;
+            secondNumber = null;
+            userNumber = "";            
+            operator = null;
+            userOperator = null;
+
+            // then update the display
+            equationDisplay.textContent = null;
+            inputDisplay.textContent = 0;
+        });
+
+        
+        const negativeButton = document.querySelector(".negative");
+        negativeButton.addEventListener("click", event => {
+            userNumber *= -1;
+            inputDisplay.textContent = userNumber;
+        });
+
+
+        function operate () {
+            
+            if (firstNumber != null && secondNumber != null) {
+                switch (operator) {
+                    case "+":
+                        result = add();
+                        break;
+                    case "-": 
+                        result = subtract();
+                        break;
+                    case "x":
+                        result = multiply();
+                        break;
+                    case "÷":
+                        result = divide();
+                        break;
+                    default: 
+                        break;
+                }
+            }
+            return result;
+
+        }
+        
+
+        function add () { 
+            return firstNumber + secondNumber;
+        }
+
+        function subtract () {
+            return firstNumber - secondNumber;
+        }
+
+        function multiply () {
+            return firstNumber * secondNumber;
+        }
+
+        function divide () {
+            return firstNumber / secondNumber;
+        }
+
+
+    </script>
+
+
+</body>
+</html>
