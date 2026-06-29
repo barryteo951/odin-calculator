@@ -137,6 +137,7 @@
         numberButtons.forEach((numberButton => {                    // for each numberbutton, add event listener
             numberButton.addEventListener("click", event => {        
                 userNumber += numberButton.innerText;
+
                 inputDisplay.textContent = userNumber; 
             });
         }));
@@ -147,34 +148,40 @@
         const operatorButtons = document.querySelectorAll(".operator");
         operatorButtons.forEach((operatorButton => {
             operatorButton.addEventListener("click", event => {    
-                
                 userOperator = operatorButton.innerText;                
 
                 // to handle repeat signs 
                 if (userNumber == "") {     
+                    // set values
                     operator = userOperator;
+                    // update display 
                     equationDisplay.textContent = firstNumber + " " + operator;
+                    // reset values
                     userOperator = null;
                 }
 
                 // to handle first input 
                 else if (firstNumber == null) {   
+                    // set values
                     firstNumber = parseInt(userNumber);
-                    userNumber = "";
                     operator = userOperator;
+                    // reset values
+                    userNumber = "";
+                    // update display
                     equationDisplay.textContent = firstNumber + " " + operator;
                 }
 
                 // to handle subsequent inputs 
                 else if (secondNumber == null) {   
+                    // set values
                     secondNumber = parseInt(userNumber);
-
                     result = operate();
                     firstNumber = result;
                     operator = userOperator; 
+                    // update display
                     inputDisplay.textContent = firstNumber; 
                     equationDisplay.textContent = firstNumber + " " + operator;
-
+                    // reset values
                     secondNumber = null;
                     userNumber = "";                    
                     userOperator = null;
@@ -189,8 +196,8 @@
 
             userOperator = equalButton.innerText;
             secondNumber = parseInt(userNumber);
-
             result = operate();
+
             inputDisplay.textContent = result; 
             equationDisplay.textContent = firstNumber + " " + operator + " " + secondNumber + " " + userOperator + " ";
 
@@ -211,28 +218,29 @@
         
         const clearButton = document.querySelector(".clear");
         clearButton.addEventListener("click", event => {
-            // reset all values
+            // reset values
             firstNumber = null;
             secondNumber = null;
             userNumber = "";            
             operator = null;
             userOperator = null;
-
-            // then update the display
+            // update display 
             equationDisplay.textContent = null;
             inputDisplay.textContent = 0;
         });
 
         
         const negativeButton = document.querySelector(".negative");
+        // set values
         negativeButton.addEventListener("click", event => {
             userNumber *= -1;
+
             inputDisplay.textContent = userNumber;
         });
 
 
         function operate () {
-            
+
             if (firstNumber != null && secondNumber != null) {
                 switch (operator) {
                     case "+":
